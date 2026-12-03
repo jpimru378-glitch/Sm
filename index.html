@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teleporters — Instant Journeys</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .dark-app { background-color: #0f172a; color: #f8fafc; }
+    .dark-app .app-shell { background-color: #1e293b; border-color: #334155; }
+    .dark-app .surface-card { background-color: #0f172a; border-color: #334155; color: #f8fafc; }
+    .dark-app .surface-muted { background-color: #334155; border-color: #475569; color: #f8fafc; }
+    .dark-app .text-muted { color: #94a3b8; }
+    .dark-app input, .dark-app select { background-color: #0f172a; border-color: #475569; color: #f8fafc; }
+    .brand-gradient {
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  </style>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+</head>
+<body id="app-body" class="bg-slate-100 text-slate-900 min-h-screen flex items-center justify-center p-3 sm:p-4 transition-colors">
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="hidden app-shell w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200 p-6 space-y-5">
+    <div class="text-center space-y-1 pt-2">
+      <div class="text-4xl">🌀</div>
+      <h1 class="text-2xl font-extrabold tracking-tight brand-gradient">Teleporters</h1>
+      <p class="text-[11px] font-bold uppercase tracking-widest text-indigo-500">Instant Journeys</p>
+      <p data-i18n="loginSub" class="text-muted text-xs text-slate-500 pt-1">Sign in to book rides, food &amp; parcels</p>
+    </div>
+
+    <div class="space-y-3">
+      <div>
+        <label for="login-name" class="text-muted block text-xs font-semibold text-slate-500 uppercase mb-1">Full Name</label>
+        <input id="login-name" type="text" value="Arun Kumar" placeholder="Enter your name"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+      </div>
+      <div>
+        <label for="login-phone" class="text-muted block text-xs font-semibold text-slate-500 uppercase mb-1">Mobile Number</label>
+        <input id="login-phone" type="tel" value="+91 98400 12345" placeholder="+91 98400 XXXXX"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+      </div>
+      <button id="login-submit-btn" type="button" data-i18n="loginBtn"
+        class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold py-3 rounded-xl transition">
+        Login with OTP
+      </button>
+      <button id="biometric-login-btn" type="button"
+        class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold py-2.5 rounded-xl transition">
+        👆 Unlock with Biometric (Fingerprint / Face ID)
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="main-app" class="app-shell w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200 relative">
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg z-50 border border-slate-700"></div>
+
+    <!-- App Header -->
+    <header class="bg-slate-950 text-white px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span class="text-lg">🌀</span>
+          <h1 class="text-lg font-extrabold tracking-tight truncate brand-gradient">Teleporters</h1>
+        </div>
+        <p class="text-[11px] text-cyan-300 font-medium truncate">Instant Journeys • Hi, <span id="header-user-name">Arun Kumar</span></p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="theme-toggle" type="button" title="Toggle Dark Mode"
+          class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-2 py-1.5 rounded-full border border-slate-700 transition">
+          🌙
+        </button>
+        <div class="flex items-center gap-1 bg-slate-800 border border-slate-700 px-2 py-1 rounded-full">
+          <span class="text-xs font-semibold text-emerald-300">👛 ₹<span id="wallet-balance">500</span></span>
+          <button id="topup-btn" type="button" class="text-[11px] bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-1.5 py-0.5 rounded-full transition">
+            +₹200
+          </button>
+        </div>
+        <button id="header-settings-btn" type="button" title="Settings"
+          class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-2 py-1.5 rounded-full border border-slate-700 transition">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- Mode Switcher Tabs (5 Tabs) -->
+    <div class="surface-muted grid grid-cols-5 bg-slate-100 p-1.5 m-4 mb-3 rounded-2xl gap-1">
+      <button id="tab-ride" type="button"
+        class="py-2 rounded-xl text-[11px] font-semibold transition bg-white text-slate-900 shadow-sm">
+        🚗 <span data-i18n="tabRide">Ride</span>
+      </button>
+      <button id="tab-food" type="button"
+        class="py-2 rounded-xl text-[11px] font-semibold transition text-slate-600 hover:text-slate-900">
+        🍔 <span data-i18n="tabFood">Food</span> <span id="cart-badge" class="hidden bg-rose-500 text-white text-[9px] px-1 rounded-full">0</span>
+      </button>
+      <button id="tab-parcel" type="button"
+        class="py-2 rounded-xl text-[11px] font-semibold transition text-slate-600 hover:text-slate-900">
+        📦 <span data-i18n="tabParcel">Parcel</span>
+      </button>
+      <button id="tab-history" type="button"
+        class="py-2 rounded-xl text-[11px] font-semibold transition text-slate-600 hover:text-slate-900">
+        🧾 <span data-i18n="tabHistory">History</span> <span id="history-badge" class="hidden bg-slate-700 text-white text-[9px] px-1 rounded-full">0</span>
+      </button>
+      <button id="tab-settings" type="button"
+        class="py-2 rounded-xl text-[11px] font-semibold transition text-slate-600 hover:text-slate-900">
+        ⚙️ <span data-i18n="tabSettings">Settings</span>
+      </button>
+    </div>
+
+    <!-- Payment Mode + Promo Code Bar (hidden on Settings tab) -->
+    <div id="global-pay-bar" class="px-5 pb-3 space-y-2">
+      <div class="surface-card flex items-center justify-between gap-1.5 bg-slate-50 border border-slate-200 rounded-2xl p-1.5">
+        <span data-i18n="payVia" class="text-muted text-[11px] font-semibold text-slate-500 pl-2">Pay via:</span>
+        <div class="flex gap-1">
+          <button type="button" data-pay="UPI" class="pay-btn px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-900 text-white transition">💳 UPI</button>
+          <button type="button" data-pay="Cash" class="pay-btn px-2.5 py-1 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">💵 Cash</button>
+          <button type="button" data-pay="Wallet" class="pay-btn px-2.5 py-1 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">👛 Wallet</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2 items-center bg-indigo-50 border border-indigo-200 rounded-2xl p-2">
+        <input id="promo-input" type="text" placeholder="Promo: SAVE20 or FIRST50"
+          class="flex-1 bg-white rounded-xl border border-indigo-200 px-3 py-1.5 text-xs uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button id="apply-promo-btn" type="button" data-i18n="applyBtn"
+          class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition">
+          Apply
+        </button>
+      </div>
+      <p id="promo-msg" class="text-[11px] text-indigo-600 font-medium hidden px-1"></p>
+      <p id="payment-alert" class="text-[11px] text-rose-500 font-semibold hidden px-1"></p>
+    </div>
+
+    <!-- RIDE SECTION -->
+    <section id="section-ride" class="px-5 pb-6 space-y-4">
+      <div class="flex items-center gap-2">
+        <span data-i18n="quickPlaces" class="text-muted text-[11px] font-semibold text-slate-500">Quick:</span>
+        <button type="button" data-quick-route="Ambattur|Anna Nagar" class="quick-place-btn text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-full transition">🏠 Home → Work</button>
+        <button type="button" data-quick-route="Avadi|T. Nagar" class="quick-place-btn text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-2.5 py-1 rounded-full transition">🛍️ Avadi → T. Nagar</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="pickup-select" data-i18n="pickupLabel" class="text-muted block text-xs font-semibold text-slate-500 uppercase mb-1">Pickup Location</label>
+          <select id="pickup-select" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="Ambattur">Ambattur</option>
+            <option value="Avadi">Avadi</option>
+            <option value="Vanagaram">Vanagaram</option>
+            <option value="Anna Nagar">Anna Nagar</option>
+            <option value="T. Nagar">T. Nagar</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="drop-select" data-i18n="dropLabel" class="text-muted block text-xs font-semibold text-slate-500 uppercase mb-1">Drop Location</label>
+          <select id="drop-select" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="Anna Nagar">Anna Nagar</option>
+            <option value="T. Nagar">T. Nagar</option>
+            <option value="Ambattur">Ambattur</option>
+            <option value="Vanagaram">Vanagaram</option>
+            <option value="Avadi">Avadi</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Vehicle Options -->
+      <div>
+        <p data-i18n="chooseRide" class="text-muted text-xs font-semibold text-slate-500 uppercase mb-2">Choose Ride</p>
+        <div id="ride-options" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" data-ride="Auto" data-rate="15" data-icon="🛺"
+            class="ride-btn border-2 border-slate-900 bg-slate-50 text-slate-900 rounded-2xl p-3 text-center transition">
+            <div class="text-2xl">🛺</div>
+            <div class="text-xs font-bold mt-1">Auto</div>
+            <div class="text-[11px] text-slate-500">₹15/km</div>
+          </button>
+          <button type="button" data-ride="Mini Cab" data-rate="22" data-icon="🚗"
+            class="ride-btn surface-card border border-slate-200 rounded-2xl p-3 text-center hover:border-slate-400 transition">
+            <div class="text-2xl">🚗</div>
+            <div class="text-xs font-bold mt-1">Mini Cab</div>
+            <div class="text-[11px] text-slate-500">₹22/km</div>
+          </button>
+          <button type="button" data-ride="Bike" data-rate="10" data-icon="🏍️"
+            class="ride-btn surface-card border border-slate-200 rounded-2xl p-3 text-center hover:border-slate-400 transition">
+            <div class="text-2xl">🏍️</div>
+            <div class="text-xs font-bold mt-1">Bike</div>
+            <div class="text-[11px] text-slate-500">₹10/km</div>
+          </button>
+          <button type="button" data-ride="Scooty" data-rate="12" data-icon="🛵"
+            class="ride-btn surface-card border border-slate-200 rounded-2xl p-3 text-center hover:border-slate-400 transition">
+            <div class="text-2xl">🛵</div>
+            <div class="text-xs font-bold mt-1">Scooty</div>
+            <div class="text-[11px] text-slate-500">₹12/km</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Fare Estimate & Book Button -->
+      <div class="surface-card bg-slate-50 rounded-2xl p-3.5 flex items-center justify-between border border-slate-200">
+        <div>
+          <p data-i18n="estFare" class="text-muted text-xs text-slate-500">Estimated Fare</p>
+          <p id="ride-fare" class="text-lg font-bold">₹120</p>
+        </div>
+        <button id="book-ride-btn" type="button" data-i18n="bookRideBtn"
+          class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+          Book Ride
+        </button>
+      </div>
+
+      <!-- Live Rider Location Tracker + Driver Card -->
+      <div id="ride-status" class="hidden bg-emerald-50 border border-emerald-200 text-slate-900 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span id="ride-stage-label" class="text-xs font-bold uppercase text-emerald-700">Searching Driver...</span>
+          <div class="flex items-center gap-2">
+            <span id="ride-eta-pill" class="text-[11px] font-bold bg-emerald-200/80 text-emerald-900 px-2 py-0.5 rounded-full">ETA: 5 min</span>
+            <button id="cancel-ride-btn" type="button" data-i18n="cancelBtn" class="text-xs font-semibold text-rose-600 hover:underline">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Animated Live Rider Route Corridor -->
+        <div class="bg-white rounded-xl p-3 border border-emerald-100 space-y-2">
+          <div class="flex justify-between text-[11px] font-semibold text-slate-500">
+            <span id="track-from">📍 Pickup</span>
+            <span id="track-mid" class="text-emerald-700">En route</span>
+            <span id="track-to">🏁 Drop</span>
+          </div>
+          <div class="relative w-full bg-slate-200 rounded-full h-2.5">
+            <div id="ride-progress-bar" class="bg-emerald-600 h-2.5 rounded-full transition-all duration-700" style="width: 15%"></div>
+            <span id="ride-moving-icon" class="absolute -top-2.5 text-lg transition-all duration-700" style="left: 10%">🛺</span>
+          </div>
+          <p id="ride-live-spot" class="text-[11px] text-emerald-800 font-medium">📡 GPS: Rider is 1.4 km away near Main Road</p>
+        </div>
+
+        <div class="flex items-center justify-between bg-white/80 rounded-xl p-2.5 border border-emerald-100">
+          <div class="text-xs">
+            <p class="font-bold text-slate-900">Karthik • ⭐ 4.8</p>
+            <p class="text-slate-500">TN 09 CK 4821</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] bg-slate-900 text-white font-bold px-2 py-1 rounded-lg">PIN: <span id="ride-otp">4829</span></span>
+            <button id="call-driver-btn" type="button" class="text-xs bg-emerald-600 text-white px-2.5 py-1 rounded-lg font-semibold">📞</button>
+          </div>
+        </div>
+        <p id="ride-status-text" class="text-sm text-slate-800 font-medium"></p>
+        <div id="ride-rating-box" class="hidden pt-2 border-t border-emerald-200 flex items-center justify-between">
+          <span data-i18n="rateLabel" class="text-xs font-semibold text-emerald-800">Rate your ride:</span>
+          <div class="flex gap-1" data-rate-target="ride"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOD SECTION (Restaurants Showcase + Menu) -->
+    <section id="section-food" class="hidden px-5 pb-6 space-y-4">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <p data-i18n="popularRest" class="text-muted text-xs font-semibold text-slate-500 uppercase">Popular Restaurants</p>
+          <button id="show-all-rest-btn" type="button" class="text-[11px] font-semibold text-rose-600 hover:underline hidden">Show All</button>
+        </div>
+        <div id="restaurant-list" class="flex gap-2.5 overflow-x-auto pb-1.5"></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <input id="food-search" type="text" placeholder="Search dishes or restaurants..."
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        <div id="food-categories" class="flex gap-1.5 overflow-x-auto pb-1">
+          <button type="button" data-cat="All" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-rose-600 text-white">All</button>
+          <button type="button" data-cat="Meals" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Meals</button>
+          <button type="button" data-cat="Tiffin" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Tiffin</button>
+          <button type="button" data-cat="Drinks" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Drinks</button>
+        </div>
+      </div>
+
+      <div id="menu-list" class="space-y-2.5"></div>
+
+      <!-- Cart Summary -->
+      <div class="surface-card bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold"><span data-i18n="totalLabel">Total</span> (<span id="cart-count">0</span> <span data-i18n="itemsLabel">items</span>)</span>
+          <span id="cart-total" class="text-lg font-bold">₹0</span>
+        </div>
+        <button id="place-order-btn" type="button" data-i18n="placeOrderBtn"
+          class="w-full bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 text-white text-sm font-semibold py-2.5 rounded-xl transition"
+          disabled>
+          Place Food Order
+        </button>
+      </div>
+
+      <!-- Live Food Order Tracker -->
+      <div id="food-status" class="hidden bg-amber-50 border border-amber-200 text-slate-900 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span id="food-stage-label" class="text-xs font-bold uppercase text-amber-700">Order Placed</span>
+          <span id="food-eta-pill" class="text-[11px] font-bold bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-full">ETA: 25 min</span>
+        </div>
+        <div class="relative w-full bg-amber-200/70 rounded-full h-2.5">
+          <div id="food-progress-bar" class="bg-amber-600 h-2.5 rounded-full transition-all duration-700" style="width: 20%"></div>
+          <span id="food-moving-icon" class="absolute -top-2.5 text-lg transition-all duration-700" style="left: 15%">🛵</span>
+        </div>
+        <p id="food-status-text" class="text-sm text-slate-800 font-medium"></p>
+        <div id="food-rating-box" class="hidden pt-2 border-t border-amber-200 flex items-center justify-between">
+          <span data-i18n="rateFoodLabel" class="text-xs font-semibold text-amber-800">Rate your food:</span>
+          <div class="flex gap-1" data-rate-target="food"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARCEL SECTION -->
+    <section id="section-parcel" class="hidden px-5 pb-6 space-y-4">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="parcel-pickup" data-i18n="fromLabel" class="text-muted block text-xs font-semibold text-slate-500 uppercase mb-1">From</label>
+          <select id="parcel-pickup" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white">
+            <option value="Ambattur">Ambattur</option>
+            <option value="Avadi">Avadi</option>
+            <option value="Vanagaram">Vanagaram</option>
+            <option value="Anna Nagar">Anna Nagar</option>
+            <option value="T. Nagar">T. Nagar</option>
+          </select>
+        </div>
+        <div>
+          <label for="parcel-drop" data-i18n="toLabel" class="text-muted block text-xs font-semibold text-slate-500 uppercase mb-1">To</label>
+          <select id="parcel-drop" class
